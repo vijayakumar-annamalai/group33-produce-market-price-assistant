@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific exclusions
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+models/
+model_cache/
+.cache/
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.ckpt
+flagged/
