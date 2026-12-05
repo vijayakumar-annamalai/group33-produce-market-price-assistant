@@ -1,0 +1,12 @@
+Python: 3.12.3 (main, Aug 14 2025, 17:47:21) [GCC 13.3.0]
+GPU: NVIDIA A40
+CUDA available: True
+CUDA version: 12.8
+torch                2.8.0+cu128
+transformers         4.57.6
+accelerate           1.16.0
+pandas               2.3.3
+gradio               5.50.0
+pytest               9.2.0
+huggingface-hub      0.36.2
+hf_transfer          0.1.9
