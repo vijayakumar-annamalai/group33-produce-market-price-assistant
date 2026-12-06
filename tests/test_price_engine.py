@@ -398,3 +398,40 @@ def test_partial_comparison_not_returned(engine):
     )
 
     assert records == []
+
+
+# ==================================================
+# CATEGORY 6: DEFENSIVE VALIDATION EDGE CASES
+# ==================================================
+
+def test_non_string_unit_rejected():
+    """Units must be strings, not numbers."""
+    with pytest.raises(ValueError, match="Unit must be a string"):
+        convert_price(35, 100, "kg")
+
+
+def test_non_string_date_rejected(engine):
+    """Date inputs must be strings."""
+    with pytest.raises(ValueError, match="YYYY-MM-DD"):
+        engine.query(
+            make_state(date=20261201)
+        )
+
+
+def test_noncanonical_date_format_rejected(engine):
+    """Compact ISO dates must not bypass YYYY-MM-DD validation."""
+    with pytest.raises(ValueError, match="YYYY-MM-DD"):
+        engine.query(
+            make_state(date="20261201")
+        )
+
+
+def test_blank_market_in_dataset_rejected(tmp_path):
+    """Whitespace-only market names are invalid."""
+    path = write_dataset(
+        tmp_path,
+        [sample_row(market="   ")],
+    )
+
+    with pytest.raises(ValueError, match="empty market"):
+        PriceEngine(path)
