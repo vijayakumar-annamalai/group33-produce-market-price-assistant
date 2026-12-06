@@ -1,0 +1,35 @@
+================================================================================= test session starts =================================================================================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/group33-produce-market-price-assistant
+plugins: anyio-4.11.0
+collecting ... collected 26 items
+
+tests/test_response_generator.py::test_single_record_formatting PASSED                                                                                                          [  3%]
+tests/test_response_generator.py::test_requested_unit_quintal PASSED                                                                                                            [  7%]
+tests/test_response_generator.py::test_multiple_markets_comparison PASSED                                                                                                       [ 11%]
+tests/test_response_generator.py::test_mixed_original_units_shown_consistently PASSED                                                                                           [ 15%]
+tests/test_response_generator.py::test_empty_records_explicit PASSED                                                                                                            [ 19%]
+tests/test_response_generator.py::test_partial_records_report_missing_market PASSED                                                                                             [ 23%]
+tests/test_response_generator.py::test_unlike_dates_not_compared PASSED                                                                                                         [ 26%]
+tests/test_response_generator.py::test_unlike_grades_not_compared PASSED                                                                                                        [ 30%]
+tests/test_response_generator.py::test_equal_prices PASSED                                                                                                                      [ 34%]
+tests/test_response_generator.py::test_unsupported_intent_safe_response PASSED                                                                                                  [ 38%]
+tests/test_response_generator.py::test_disclaimer_always_present PASSED                                                                                                         [ 42%]
+tests/test_response_generator.py::test_only_retrieved_prices_appear PASSED                                                                                                      [ 46%]
+tests/test_response_generator.py::test_record_in_requested_unit_uses_its_own_price PASSED                                                                                       [ 50%]
+tests/test_integration.py::test_full_enquiry PASSED                                                                                                                             [ 53%]
+tests/test_integration.py::test_compare_markets PASSED                                                                                                                          [ 57%]
+tests/test_integration.py::test_multi_turn_context_retained PASSED                                                                                                              [ 61%]
+tests/test_integration.py::test_clarification_displayed_directly PASSED                                                                                                         [ 65%]
+tests/test_integration.py::test_correction_to_grade_b_onion PASSED                                                                                                              [ 69%]
+tests/test_integration.py::test_unsupported_input_safe PASSED                                                                                                                   [ 73%]
+tests/test_integration.py::test_empty_input PASSED                                                                                                                              [ 76%]
+tests/test_integration.py::test_reset_clears_state PASSED                                                                                                                       [ 80%]
+tests/test_integration.py::test_sessions_are_independent PASSED                                                                                                                 [ 84%]
+tests/test_integration.py::test_pipeline_error_is_safe PASSED                                                                                                                   [ 88%]
+tests/test_integration.py::test_empty_price_result_is_explicit PASSED                                                                                                           [ 92%]
+tests/test_integration.py::test_messages_format_and_transcript PASSED                                                                                                           [ 96%]
+tests/test_integration.py::test_invalid_query_gets_clear_message PASSED                                                                                                         [100%]
+
+================================================================================= 26 passed in 0.04s ==================================================================================
