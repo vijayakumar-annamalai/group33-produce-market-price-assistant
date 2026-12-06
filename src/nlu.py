@@ -41,9 +41,7 @@ class NLU:
     }
 
     def __init__(self):
-        self.device = (
-            "cuda" if torch.cuda.is_available() else "cpu"
-        )
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
 
         if self.device == "cuda":
             dtype = (
@@ -90,7 +88,6 @@ class NLU:
 
     @staticmethod
     def _normalize_market(market):
-        # Qwen may return either "Pune" or {"name": "Pune"}.
         if isinstance(market, dict):
             market = market.get("name")
 
@@ -165,25 +162,59 @@ class NLU:
                 if depth == 0:
                     try:
                         result = json.loads(text[start:index + 1])
-                        return (
-                            result
-                            if isinstance(result, dict)
-                            else None
-                        )
+                        return result if isinstance(result, dict) else None
                     except json.JSONDecodeError:
                         return None
 
         return None
+
+    @staticmethod
+    def _extract_crop_from_message(message):
+        for alias, canonical in NLU.CROP_ALIASES.items():
+            pattern = rf"\b{re.escape(alias)}\b"
+
+            if re.search(pattern, message, re.IGNORECASE):
+                return canonical
+
+        return None
+
+    @staticmethod
+    def _extract_grade_from_message(message):
+        match = re.search(
+            r"\bgrade\s*([ABC])\b",
+            message,
+            re.IGNORECASE,
+        )
+
+        return match.group(1).upper() if match else None
+
+    @staticmethod
+    def _is_correction_message(message):
+        patterns = [
+            r"\bactually\b",
+            r"\binstead\b",
+            r"\bcorrection\b",
+            r"\bchange\s+(?:it\s+)?to\b",
+            r"\bmake\s+it\b",
+            r"\bnot\s+grade\b",
+        ]
+
+        return any(
+            re.search(pattern, message, re.IGNORECASE)
+            for pattern in patterns
+        )
 
     def _build_prompt(self, message, state):
         previous_context = {}
 
         if state is not None:
             previous_context = {
+                "intent": getattr(state, "intent", None),
                 "crop": getattr(state, "crop", None),
                 "grade": getattr(state, "grade", None),
                 "markets": getattr(state, "markets", None),
                 "date": getattr(state, "date", None),
+                "unit": getattr(state, "unit", None),
             }
 
         system_prompt = """
@@ -203,26 +234,24 @@ Return ONLY one JSON object with these keys:
 }
 
 Rules:
-1. Extract only entities explicitly stated in the current message.
-2. Markets MUST be an array of plain strings, not objects.
-3. Example: "markets": ["Pune", "Nashik"].
-4. Never copy previous entities into current entities.
-5. Previous context is provided only to identify corrections
-   and understand short follow-up messages.
-6. "What about Mumbai?" is a relevant market follow-up,
-   not an out-of-scope request.
-7. For a market-only follow-up, extract only the new market.
-8. Set is_correction true only when the user explicitly
-   changes a previous value.
-9. "Actually Grade B onions" is a correction.
-10. Do not copy previous markets into correction output.
-11. Use get_price for a price enquiry.
-12. Use compare_prices for an explicit comparison.
-13. Use out_of_scope for unrelated requests, such as jokes.
-14. Use unknown only when a relevant request is unclear.
-15. Do not infer units, dates or missing entities.
-16. Never invent prices.
-17. Use null for missing scalar values.
+1. Extract entities explicitly stated in the current message.
+2. Markets must be an array of plain strings.
+3. Never copy previous entities into current entities.
+4. Previous context is provided to understand corrections
+   and short follow-up messages.
+5. "What about Mumbai?" is a relevant market follow-up.
+6. For a market-only follow-up, extract only the new market.
+7. Set is_correction true when the user changes a previous value.
+8. "Actually Grade B onions" is a correction.
+9. Do not copy previous markets into correction output.
+10. Use get_price for price enquiries and corrections
+    to an existing price enquiry.
+11. Use compare_prices for explicit comparisons.
+12. Use out_of_scope for unrelated requests, such as jokes.
+13. Use unknown only when a relevant request is unclear.
+14. Do not infer units, dates or missing entities.
+15. Never invent prices.
+16. Use null for missing scalar values.
 """
 
         user_prompt = {
@@ -307,7 +336,6 @@ Rules:
             return NLUResult()
 
         try:
-            # Deterministic handling of clearly unrelated requests.
             if self._is_out_of_scope_message(message):
                 return NLUResult(intent="out_of_scope")
 
@@ -328,8 +356,19 @@ Rules:
             if intent not in self.ALLOWED_INTENTS:
                 intent = "unknown"
 
+            # Read entities returned by the model.
             crop = self._normalize_crop(data.get("crop"))
             grade = self._normalize_grade(data.get("grade"))
+
+            # Prefer entities explicitly stated in the current message.
+            explicit_crop = self._extract_crop_from_message(message)
+            explicit_grade = self._extract_grade_from_message(message)
+
+            if explicit_crop is not None:
+                crop = explicit_crop
+
+            if explicit_grade is not None:
+                grade = explicit_grade
 
             raw_markets = data.get("markets", [])
             markets = []
@@ -341,28 +380,60 @@ Rules:
                     if normalized and normalized not in markets:
                         markets.append(normalized)
 
-            # Remove previous markets from correction output
-            # unless the user explicitly mentions them again.
-            if state is not None and data.get("is_correction") is True:
+            correction = data.get("is_correction", False)
+
+            if not isinstance(correction, bool):
+                correction = False
+
+            has_context = self._has_previous_context(state)
+
+            # Recognise explicit correction wording independently
+            # of whether the model correctly sets its correction flag.
+            if has_context and self._is_correction_message(message):
+                correction = True
+
+            if not has_context:
+                correction = False
+
+            if correction and state is not None:
+                # Retain unchanged crop and grade from previous context.
+                if crop is None:
+                    crop = self._normalize_crop(
+                        getattr(state, "crop", None)
+                    )
+
+                if grade is None:
+                    grade = self._normalize_grade(
+                        getattr(state, "grade", None)
+                    )
+
+                # Never inherit previous markets into a correction.
                 previous_markets = getattr(state, "markets", []) or []
+
+                previous_market_names = {
+                    market.lower()
+                    for market in previous_markets
+                    if isinstance(market, str)
+                }
 
                 explicit_message = message.lower()
 
                 markets = [
                     market for market in markets
                     if (
-                        market.lower() not in {
-                            previous.lower()
-                            for previous in previous_markets
-                            if isinstance(previous, str)
-                        }
+                        market.lower() not in previous_market_names
                         or market.lower() in explicit_message
                     )
                 ]
 
+                # A correction to a crop/grade in this assistant's
+                # price enquiry context is a price enquiry.
+                if crop or grade:
+                    intent = "get_price"
+
             extracted_date = self._normalize_date(data.get("date"))
 
-            # Accept a unit only if it appears in the current message.
+            # Accept a unit only when explicitly mentioned in this message.
             unit_match = re.search(
                 r"\b(?:kg|kgs|kilograms?|quintals?|tonnes?)\b",
                 message,
@@ -375,19 +446,10 @@ Rules:
                 else None
             )
 
-            correction = data.get("is_correction", False)
-
-            if not isinstance(correction, bool):
-                correction = False
-
-            if not self._has_previous_context(state):
-                correction = False
-
-            # A contextual market follow-up is a price enquiry,
-            # even if the model mistakenly labels it out of scope.
+            # A contextual market follow-up is a price enquiry.
             is_market_followup = (
                 state is not None
-                and self._has_previous_context(state)
+                and has_context
                 and bool(markets)
                 and re.match(
                     r"^\s*(?:what|how)\s+about\b",
