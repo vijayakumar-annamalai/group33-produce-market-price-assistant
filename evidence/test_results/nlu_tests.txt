@@ -1,0 +1,35 @@
+============================================================================= test session starts =============================================================================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/group33-produce-market-price-assistant
+plugins: anyio-4.11.0
+collecting ... collected 26 items
+
+tests/test_nlu.py::test_empty_message_returns_default_result PASSED                                                                                                     [  3%]
+tests/test_nlu.py::test_whitespace_message_returns_default_result PASSED                                                                                                [  7%]
+tests/test_nlu.py::test_non_string_message_returns_default_result PASSED                                                                                                [ 11%]
+tests/test_nlu.py::test_normalize_crop_plural PASSED                                                                                                                    [ 15%]
+tests/test_nlu.py::test_normalize_unknown_crop PASSED                                                                                                                   [ 19%]
+tests/test_nlu.py::test_normalize_grade PASSED                                                                                                                          [ 23%]
+tests/test_nlu.py::test_invalid_grade_returns_none PASSED                                                                                                               [ 26%]
+tests/test_nlu.py::test_normalize_market PASSED                                                                                                                         [ 30%]
+tests/test_nlu.py::test_normalize_unit PASSED                                                                                                                           [ 34%]
+tests/test_nlu.py::test_normalize_date PASSED                                                                                                                           [ 38%]
+tests/test_nlu.py::test_invalid_date_returns_none PASSED                                                                                                                [ 42%]
+tests/test_nlu.py::test_extract_json PASSED                                                                                                                             [ 46%]
+tests/test_nlu.py::test_malformed_json_returns_none PASSED                                                                                                              [ 50%]
+tests/test_nlu.py::test_complete_price_enquiry PASSED                                                                                                                   [ 53%]
+tests/test_nlu.py::test_market_comparison PASSED                                                                                                                        [ 57%]
+tests/test_nlu.py::test_followup_market_does_not_copy_previous_entities PASSED                                                                                          [ 61%]
+tests/test_nlu.py::test_correction_request PASSED                                                                                                                       [ 65%]
+tests/test_nlu.py::test_correction_without_previous_context_is_false PASSED                                                                                             [ 69%]
+tests/test_nlu.py::test_out_of_scope_request PASSED                                                                                                                     [ 73%]
+tests/test_nlu.py::test_missing_fields_remain_none PASSED                                                                                                               [ 76%]
+tests/test_nlu.py::test_price_per_quintal PASSED                                                                                                                        [ 80%]
+tests/test_nlu.py::test_malformed_model_output_returns_default PASSED                                                                                                   [ 84%]
+tests/test_nlu.py::test_market_dictionary_normalization PASSED                                                                                                          [ 88%]
+tests/test_nlu.py::test_market_followup_overrides_out_of_scope PASSED                                                                                                   [ 92%]
+tests/test_nlu.py::test_correction_does_not_copy_previous_market PASSED                                                                                                 [ 96%]
+tests/test_nlu.py::test_joke_is_classified_out_of_scope PASSED                                                                                                          [100%]
+
+============================================================================= 26 passed in 4.94s ==============================================================================
