@@ -1,0 +1,73 @@
+=======================================================
+AgriPrice AI - Dataset Validation
+=======================================================
+
+Dataset dimensions: (375, 7)
+
+First 10 records:
+  crop grade market    price    unit       date currency
+tomato     A   Pune 40700.00   tonne 2026-12-01      INR
+tomato     B   Pune  3351.00 quintal 2026-12-01      INR
+tomato     C   Pune 27910.00   tonne 2026-12-01      INR
+tomato     A Nashik    38.59      kg 2026-12-01      INR
+tomato     B Nashik 33920.00   tonne 2026-12-01      INR
+tomato     C Nashik  2699.00 quintal 2026-12-01      INR
+tomato     A Mumbai 51900.00   tonne 2026-12-01      INR
+tomato     B Mumbai  4187.00 quintal 2026-12-01      INR
+tomato     C Mumbai 35980.00   tonne 2026-12-01      INR
+tomato     A Nagpur  3561.00 quintal 2026-12-01      INR
+
+Crops: ['cabbage', 'carrot', 'onion', 'potato', 'tomato']
+Markets: ['Bengaluru', 'Mumbai', 'Nagpur', 'Nashik', 'Pune']
+Grades: ['A', 'B', 'C']
+Units: ['kg', 'quintal', 'tonne']
+Currencies: ['INR']
+
+Date range:
+2026-12-01 to 2026-12-05
+
+Missing values:
+crop        0
+grade       0
+market      0
+price       0
+unit        0
+date        0
+currency    0
+
+Duplicate business keys: 0
+Invalid prices: 0
+
+Records by crop:
+crop
+cabbage    75
+carrot     75
+onion      75
+potato     75
+tomato     75
+
+Records by market:
+market
+Bengaluru    75
+Mumbai       75
+Nagpur       75
+Nashik       75
+Pune         75
+
+Records by unit:
+unit
+kg         125
+quintal    136
+tonne      114
+
+Normalized price statistics (INR/kg):
+count    375.000000
+mean      30.907973
+std        9.099985
+min       14.580000
+25%       23.585000
+50%       29.360000
+75%       36.610000
+max       58.530000
+
+DATASET VALIDATION: PASSED
