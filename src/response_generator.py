@@ -15,7 +15,8 @@ DISCLAIMER = (
     "only, not real market prices."
 )
 
-# Multiples of one kg. normalized_price is always per kg in the shared contract.
+# Multiples of one kg. The Price Engine normalizes prices into the requested
+# unit; these factors are only a fallback for records normalized per kg.
 UNIT_FACTORS = {"kg": 1.0, "quintal": 100.0, "tonne": 1000.0}
 CURRENCY_SYMBOLS = {"INR": "₹"}
 
@@ -32,18 +33,22 @@ def _money(value: float, currency: str) -> str:
 
 
 def _display_price(rec: PriceRecord, unit: str) -> tuple[float, str]:
-    """Return (price, unit) expressed in the requested unit.
+    """Return the price in the requested unit, when available."""
 
-    If the record is already in the requested unit its own price is shown.
-    Otherwise the record's normalized per-kg price is scaled by a fixed unit
-    factor. If that is not possible, falls back to the record's original
-    price and unit rather than guessing.
-    """
+    # Preserve the original recorded price when units already match.
     if rec.unit == unit:
-        return rec.price, rec.unit  # the engine's own value in the requested unit
+        return rec.price, rec.unit
+
+    # Price Engine already converted the record to the requested unit.
+    if rec.normalized_unit == unit:
+        return rec.normalized_price, unit
+
+    # Compatibility with mock records normalized per kg.
     factor = UNIT_FACTORS.get(unit)
     if factor is not None and rec.normalized_unit == "kg":
         return rec.normalized_price * factor, unit
+
+    # Safe fallback when conversion information is unavailable.
     return rec.price, rec.unit
 
 

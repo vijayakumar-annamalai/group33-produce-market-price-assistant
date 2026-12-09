@@ -98,3 +98,65 @@ def test_record_in_requested_unit_uses_its_own_price():
     r = rec("Pune", 3548.0, "quintal", 35.5)
     out = generate_response(state(unit="quintal"), [r])
     assert "\u20b93,548.00 per quintal" in out and "3,550.00" not in out
+
+
+def test_real_engine_quintal_conversion():
+    record = PriceRecord(
+        crop="tomato",
+        grade="A",
+        market="Pune",
+        price=40700.0,
+        unit="tonne",
+        date="2026-12-01",
+        normalized_price=4070.0,
+        normalized_unit="quintal",
+        currency="INR",
+    )
+
+    query = state(
+        unit="quintal",
+        date="2026-12-01",
+    )
+
+    output = generate_response(query, [record])
+
+    assert "₹4,070.00 per quintal" in output
+    assert "₹40,700.00 per tonne" in output
+
+
+def test_real_engine_comparison_in_quintals():
+    records = [
+        PriceRecord(
+            crop="tomato",
+            grade="A",
+            market="Pune",
+            price=40700.0,
+            unit="tonne",
+            date="2026-12-01",
+            normalized_price=4070.0,
+            normalized_unit="quintal",
+        ),
+        PriceRecord(
+            crop="tomato",
+            grade="A",
+            market="Nashik",
+            price=3800.0,
+            unit="quintal",
+            date="2026-12-01",
+            normalized_price=3800.0,
+            normalized_unit="quintal",
+        ),
+    ]
+
+    query = state(
+        intent="compare_prices",
+        markets=["Pune", "Nashik"],
+        unit="quintal",
+        date="2026-12-01",
+    )
+
+    output = generate_response(query, records)
+
+    assert "lowest is Nashik" in output
+    assert "highest is Pune" in output
+    assert "difference ₹270.00 per quintal" in output
