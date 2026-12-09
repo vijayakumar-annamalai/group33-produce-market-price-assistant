@@ -1,0 +1,20 @@
+================================================================ test session starts =================================================================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/group33-produce-market-price-assistant
+plugins: anyio-4.11.0
+collecting ... collected 11 items
+
+tests/test_dialogue.py::test_complete_enquiry_returns_query PASSED                                                                             [  9%]
+tests/test_dialogue.py::test_missing_slot_clarifies[missing_crop] PASSED                                                                       [ 18%]
+tests/test_dialogue.py::test_missing_slot_clarifies[missing_grade] PASSED                                                                      [ 27%]
+tests/test_dialogue.py::test_missing_slot_clarifies[missing_market] PASSED                                                                     [ 36%]
+tests/test_dialogue.py::test_follow_up_market_retains_crop_and_grade PASSED                                                                    [ 45%]
+tests/test_dialogue.py::test_correction_replaces_specified_values_only PASSED                                                                  [ 54%]
+tests/test_dialogue.py::test_comparison_preserves_both_markets PASSED                                                                          [ 63%]
+tests/test_dialogue.py::test_comparison_with_one_market_clarifies PASSED                                                                       [ 72%]
+tests/test_dialogue.py::test_out_of_scope_rejects_without_corrupting_state PASSED                                                              [ 81%]
+tests/test_dialogue.py::test_independent_sessions_no_shared_mutation PASSED                                                                    [ 90%]
+tests/test_dialogue.py::test_clarification_answer_completes_pending_request PASSED                                                             [100%]
+
+================================================================= 11 passed in 0.04s =================================================================
