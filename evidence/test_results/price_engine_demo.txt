@@ -1,0 +1,65 @@
+=================================================================
+AgriPrice AI - Market Price Engine Demonstration
+Owner: VIJAYAKUMAR A - 2025AB05226
+Data source: SYNTHETIC
+=================================================================
+
+-----------------------------------------------------------------
+TC01 - Single market price
+Input: {'intent': 'get_price', 'crop': 'tomato', 'grade': 'A', 'markets': ['Pune'], 'date': None, 'unit': 'kg'}
+Pune: INR 3,788.00/quintal
+Converted: INR 37.88/kg
+Crop: tomato | Grade: A | Date: 2026-12-05
+
+-----------------------------------------------------------------
+TC02 - Market comparison
+Input: {'intent': 'compare_prices', 'crop': 'tomato', 'grade': 'A', 'markets': ['Pune', 'Nashik'], 'date': None, 'unit': 'kg'}
+Pune: INR 3,788.00/quintal
+Converted: INR 37.88/kg
+Crop: tomato | Grade: A | Date: 2026-12-05
+Nashik: INR 3,767.00/quintal
+Converted: INR 37.67/kg
+Crop: tomato | Grade: A | Date: 2026-12-05
+Lowest price: Nashik
+Price difference: INR 0.21/kg
+
+-----------------------------------------------------------------
+TC03 - Historical date
+Input: {'intent': 'get_price', 'crop': 'tomato', 'grade': 'A', 'markets': ['Pune'], 'date': '2026-12-01', 'unit': 'kg'}
+Pune: INR 40,700.00/tonne
+Converted: INR 40.70/kg
+Crop: tomato | Grade: A | Date: 2026-12-01
+
+-----------------------------------------------------------------
+TC04 - Price per quintal
+Input: {'intent': 'get_price', 'crop': 'tomato', 'grade': 'A', 'markets': ['Pune'], 'date': '2026-12-01', 'unit': 'quintal'}
+Pune: INR 40,700.00/tonne
+Converted: INR 4,070.00/quintal
+Crop: tomato | Grade: A | Date: 2026-12-01
+
+-----------------------------------------------------------------
+TC05 - Case and alias normalization
+Input: {'intent': 'get_price', 'crop': 'TOMATOES', 'grade': 'Grade A', 'markets': ['pUnE'], 'date': '2026-12-01', 'unit': 'kilogram'}
+Pune: INR 40,700.00/tonne
+Converted: INR 40.70/kg
+Crop: tomato | Grade: A | Date: 2026-12-01
+
+-----------------------------------------------------------------
+TC06 - Unsupported crop
+Input: {'intent': 'get_price', 'crop': 'mango', 'grade': 'A', 'markets': ['Pune'], 'date': None, 'unit': 'kg'}
+Result: No matching records.
+
+-----------------------------------------------------------------
+TC07 - Unavailable date
+Input: {'intent': 'get_price', 'crop': 'tomato', 'grade': 'A', 'markets': ['Pune'], 'date': '2020-01-01', 'unit': 'kg'}
+Result: No matching records.
+
+-----------------------------------------------------------------
+TC08 - Missing market
+Input: {'intent': 'get_price', 'crop': 'tomato', 'grade': 'A', 'markets': [], 'date': None, 'unit': 'kg'}
+Validation error: At least one market is required.
+
+=================================================================
+Demonstration completed.
+All prices are synthetic.
+=================================================================
