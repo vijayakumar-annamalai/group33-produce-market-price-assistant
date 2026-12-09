@@ -1,0 +1,38 @@
+=== GROUP 33: ADVANCED LIVE INTEGRATION ===
+Synthetic test data - NOT live market prices
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796819866.510690     896 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.93it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.60it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.47it/s]
+
+=== TEST 1: MULTI-TURN CLARIFICATION ===
+
+USER: What is the tomato price?
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+ASSISTANT: Which grade should I use: A, B, or C?
+STATE: DialogueState(intent='get_price', crop='tomato', grade=None, markets=[], date=None, unit='kg')
+
+USER: Grade A
+ASSISTANT: Which market should I check?
+STATE: DialogueState(intent='get_price', crop='tomato', grade='A', markets=[], date=None, unit='kg')
+
+USER: Pune
+ASSISTANT: Tomato, Grade A, 2026-12-05:
+- Pune: ₹37.88 per kg (listed as ₹3,788.00 per quintal)
+
+Note: all prices shown are synthetic (simulated) data for demonstration only, not real market prices.
+STATE: DialogueState(intent='get_price', crop='tomato', grade='A', markets=['Pune'], date=None, unit='kg')
+TEST 1: PASSED
+
+=== TEST 2: QUINTAL UNIT CONVERSION ===
+
+USER: What was the price of Grade A tomato in Pune on 2026-12-01 per quintal?
+ASSISTANT: Tomato, Grade A, 2026-12-01:
+- Pune: ₹4,070.00 per quintal (listed as ₹40,700.00 per tonne)
+
+Note: all prices shown are synthetic (simulated) data for demonstration only, not real market prices.
+STATE: DialogueState(intent='get_price', crop='tomato', grade='A', markets=['Pune'], date='2026-12-01', unit='quintal')
+TEST 2: PASSED
+
+ADVANCED LIVE INTEGRATION: ALL CHECKS PASSED

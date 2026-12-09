@@ -1,0 +1,57 @@
+=== GROUP 33: FIVE LIVE CONVERSATIONAL USE CASES ===
+Data: SYNTHETIC - NOT LIVE MARKET PRICES
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796819593.947225     706 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.92it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.54it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.42it/s]
+
+=== UC01 - Price enquiry ===
+USER: What is the price of Grade A tomato in Pune?
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+ASSISTANT: Tomato, Grade A, 2026-12-05:
+- Pune: ₹37.88 per kg (listed as ₹3,788.00 per quintal)
+
+Note: all prices shown are synthetic (simulated) data for demonstration only, not real market prices.
+STATE: DialogueState(intent='get_price', crop='tomato', grade='A', markets=['Pune'], date=None, unit='kg')
+
+=== UC02 - Compare markets ===
+USER: Compare Grade A tomato prices in Pune and Nashik.
+ASSISTANT: Tomato, Grade A, 2026-12-05:
+- Pune: ₹37.88 per kg (listed as ₹3,788.00 per quintal)
+- Nashik: ₹37.67 per kg (listed as ₹3,767.00 per quintal)
+Comparison: lowest is Nashik at ₹37.67 per kg; highest is Pune at ₹37.88 per kg; difference ₹0.21 per kg.
+
+Note: all prices shown are synthetic (simulated) data for demonstration only, not real market prices.
+STATE: DialogueState(intent='compare_prices', crop='tomato', grade='A', markets=['Pune', 'Nashik'], date=None, unit='kg')
+
+=== UC03 - Follow-up market ===
+USER: What about Mumbai?
+ASSISTANT: Tomato, Grade A, 2026-12-05:
+- Mumbai: ₹51.26 per kg (listed as ₹5,126.00 per quintal)
+
+Note: all prices shown are synthetic (simulated) data for demonstration only, not real market prices.
+STATE: DialogueState(intent='get_price', crop='tomato', grade='A', markets=['Mumbai'], date=None, unit='kg')
+
+=== UC04 - Clarification ===
+USER: What is the tomato price?
+ASSISTANT: Which grade should I use: A, B, or C?
+STATE: DialogueState(intent='get_price', crop='tomato', grade=None, markets=[], date=None, unit='kg')
+
+=== UC05A - Initial context ===
+USER: What is the price of Grade A tomato in Pune?
+ASSISTANT: Tomato, Grade A, 2026-12-05:
+- Pune: ₹37.88 per kg (listed as ₹3,788.00 per quintal)
+
+Note: all prices shown are synthetic (simulated) data for demonstration only, not real market prices.
+STATE: DialogueState(intent='get_price', crop='tomato', grade='A', markets=['Pune'], date=None, unit='kg')
+
+=== UC05B - Correction ===
+USER: Actually, I meant Grade B onions.
+ASSISTANT: Onion, Grade B, 2026-12-05:
+- Pune: ₹32.08 per kg
+
+Note: all prices shown are synthetic (simulated) data for demonstration only, not real market prices.
+STATE: DialogueState(intent='get_price', crop='onion', grade='B', markets=['Pune'], date=None, unit='kg')
+
+FIVE LIVE USE CASES: BASIC CHECKS PASSED
